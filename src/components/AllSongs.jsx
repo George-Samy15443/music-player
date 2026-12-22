@@ -1,8 +1,8 @@
-import { useMusic } from "../hooks/useMusic";
+import { useMusic } from "../context/MusicContext";
+
 
 export const AllSongs = () => {
-  const { allSongs, handlePlaySong, currentTrackIndex, currentTrack } =
-    useMusic();
+  const { allSongs, handlePlaySong, currentTrackIndex } = useMusic();
 
   return (
     <div className="all-songs">

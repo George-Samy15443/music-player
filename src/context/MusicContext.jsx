@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
+
+const MusicContext = createContext();
 
 const songs = [
   {
@@ -38,17 +40,19 @@ const songs = [
   },
 ];
 
-export const useMusic = () => {
+export const MusicProvider = ({ children }) => {
   const [allSongs, setAllSongs] = useState(songs);
   const [currentTrack, setCurrentTrack] = useState(songs[0]);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [volume, setVolume] = useState(1);
 
   const handlePlaySong = (song, index) => {
     setCurrentTrack(song);
     setCurrentTrackIndex(index);
+    setIsPlaying(false);
   };
 
   const nextTrack = () => {
@@ -57,7 +61,7 @@ export const useMusic = () => {
       setCurrentTrack(allSongs[nextIndex]);
       return nextIndex;
     });
-    pause();
+    setIsPlaying(false);
   };
 
   const prevTrack = () => {
@@ -66,7 +70,7 @@ export const useMusic = () => {
       setCurrentTrack(allSongs[nextIndex]);
       return nextIndex;
     });
-    pause();
+    setIsPlaying(false);
   };
 
   const formatTime = (time) => {
@@ -80,21 +84,37 @@ export const useMusic = () => {
 
   const play = () => setIsPlaying(true);
   const pause = () => setIsPlaying(false);
-
-  return {
-    nextTrack,
-    prevTrack,
-    duration,
-    setDuration,
-    formatTime,
-    allSongs,
-    currentTime,
-    setCurrentTime,
-    handlePlaySong,
-    currentTrack,
-    currentTrackIndex,
-    play,
-    pause,
-    isPlaying,
-  };
+  return (
+    <MusicContext.Provider
+      value={{
+        nextTrack,
+        prevTrack,
+        duration,
+        setDuration,
+        formatTime,
+        allSongs,
+        currentTime,
+        setCurrentTime,
+        handlePlaySong,
+        currentTrack,
+        currentTrackIndex,
+        play,
+        pause,
+        isPlaying,
+        volume,
+        setVolume,
+      }}
+    >
+      {children}
+    </MusicContext.Provider>
+  );
 };
+
+export const useMusic = () => {
+    const contextValue = useContext(MusicContext);
+    if(!contextValue){
+        throw new Error('UseMusic must be used inside of MusicProvider');
+    }
+    
+    return contextValue
+}
